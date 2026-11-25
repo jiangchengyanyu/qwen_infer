@@ -1,0 +1,13 @@
+# 构建产物
+forward/build/
+
+# 导出的权重二进制（1.9GB，生成物，不入库）
+model/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 编辑器
+.vscode/
+.idea/
