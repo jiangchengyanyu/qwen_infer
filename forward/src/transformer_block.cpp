@@ -8,7 +8,7 @@ TransformerBlock::TransformerBlock(const LayerWeights& lw)
 {
 }
 
-void TransformerBlock::forward(const Tensor& x, Tensor& out) const
+void TransformerBlock::forward(const Tensor& x, Tensor& out,LayerKVcache& kv) const
 {
     int seq_len = x.rows();
 
@@ -20,7 +20,7 @@ void TransformerBlock::forward(const Tensor& x, Tensor& out) const
 
     // 1) input_norm → attention
     input_norm_.forward(x, h);
-    attn_.forward(h, attn_out);
+    attn_.forward(h, attn_out,kv);
 
     // 2) 第一个残差：x1 = x + attn_out
     for (int i = 0; i < x.size(); ++i)

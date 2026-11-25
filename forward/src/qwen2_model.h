@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include "session.h"
 #include "transformer_block.h"
 #include "rmsnorm.h"
 #include "linear.h"
@@ -16,6 +17,6 @@ private:
 
 public:
     Qwen2Model(const Weights& w);
-    void reset() const;                                   // 清空所有层的 KV cache 游标
-    void forward_step(int token_id, Tensor& logits_row) const;  // 增量喂一个 token，出 [1, V]
+    //void reset() const;                                   // 清空所有层的 KV cache 游标
+    void forward_step(Session& session,int token_id, Tensor& logits_row) const;  // 增量喂一个 token，出 [1, V]
 };

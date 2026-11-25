@@ -1,11 +1,11 @@
 #pragma once
-#include "module.h"
 #include "rmsnorm.h"
 #include "attention.h"
 #include "mlp.h"
 #include "weights.h"
+#include "session.h"
 
-class TransformerBlock : public Module
+class TransformerBlock
 {
 private:
     RMSNorm input_norm_, post_norm_;
@@ -14,6 +14,5 @@ private:
 
 public:
     TransformerBlock(const LayerWeights& lw);
-    void forward(const Tensor& x, Tensor& out) const override;
-    void reset() const { attn_.reset(); }
+    void forward(const Tensor& x, Tensor& out, LayerKVcache& kv) const;
 };

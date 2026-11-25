@@ -14,12 +14,7 @@ Qwen2Model::Qwen2Model(const Weights& w)
         blocks_.emplace_back(w.layers[i]);
 }
 
-void Qwen2Model::reset() const
-{
-    for (const auto& b : blocks_) b.reset();
-}
-
-void Qwen2Model::forward_step(int token_id, Tensor& logits_row) const
+void Qwen2Model::forward_step(Session& session,int token_id, Tensor& logits_row) const
 {
     if (token_id < 0 || token_id >= VOCAB_SIZE)
         throw std::runtime_error("token id out of vocab range");
@@ -31,7 +26,7 @@ void Qwen2Model::forward_step(int token_id, Tensor& logits_row) const
     // 2) 24 层乒乓 buffer
     Tensor nxt(1, HIDDEN_SIZE);
     for (int i = 0; i < NUM_LAYERS; ++i) {
-        blocks_[i].forward(x, nxt);
+        blocks_[i].forward(x, nxt,session.layers[i]);
         std::swap(x, nxt);
     }
 
