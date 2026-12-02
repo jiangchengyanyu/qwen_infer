@@ -11,3 +11,6 @@ __pycache__/
 # 编辑器
 .vscode/
 .idea/
+
+# Go 构建产物
+llm-gateway/bin/
