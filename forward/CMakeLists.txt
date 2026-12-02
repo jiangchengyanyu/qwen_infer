@@ -38,6 +38,28 @@ target_compile_options(qwen2_infer PRIVATE -march=native)
 find_package(OpenMP REQUIRED)
 target_link_libraries(qwen2_infer PRIVATE OpenMP::OpenMP_CXX)
 
+# ── 阶段2：共享库 libqwen2.so（供 Go/Python 调用）──
+# 和 CLI 共用同一批源文件，区别只是多了 c_api.cpp、少了 main.cpp
+add_library(qwen2_shared SHARED
+    src/c_api.cpp
+    src/weights.cpp
+    src/tensor.cpp
+    src/ops.cpp
+    src/rmsnorm.cpp
+    src/linear.cpp
+    src/attention.cpp
+    src/mlp.cpp
+    src/transformer_block.cpp
+    src/qwen2_model.cpp
+)
+set_target_properties(qwen2_shared PROPERTIES
+    OUTPUT_NAME qwen2              # 产出 libqwen2.so
+    POSITION_INDEPENDENT_CODE ON   # 共享库必须开 PIC
+)
+target_include_directories(qwen2_shared PRIVATE src)
+target_compile_options(qwen2_shared PRIVATE -Wall -Wextra -march=native)
+target_link_libraries(qwen2_shared PRIVATE OpenMP::OpenMP_CXX)
+
 # 等 tests/ 建起来后再开：
 # enable_testing()
 # add_subdirectory(tests)
