@@ -115,3 +115,13 @@ func SetThreads(n int) {
 func EOSTokenID() int {
 	return int(C.qwen2_eos_token_id())
 }
+
+
+// MaxSeqLen KV cache 能容纳的最大 token 数
+func MaxSeqLen() int { return int(C.qwen2_max_seq_len()) }
+
+// Pos 当前 session 已缓存的 token 数
+func (s *Session) Pos() int { return int(C.qwen2_session_pos(s.h)) }
+
+// VocabSize 词表大小（来自所属 Engine）
+func (s *Session) VocabSize() int { return s.eng.vocab }

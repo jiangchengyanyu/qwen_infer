@@ -11,7 +11,7 @@
 
 int main(int argc, char** argv)
 {
-    omp_set_num_threads(NUM_THREADS);
+    ops::set_threads(NUM_THREADS);
     if (argc < 2) {
         std::cerr << "Usage: ./qwen2_infer <token_id> <token_id> ...\n";
         return 1;

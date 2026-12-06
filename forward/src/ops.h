@@ -11,6 +11,9 @@ namespace ops
 
     void matvec(const float*w,const float*x,float *y,int out,int in);
 
+    // 设置 matvec 并行线程数（num_threads 子句，跨线程生效；<=0 忽略）
+    void set_threads(int n);
+
     //RMSNORM
 
     void rms_norm(const float* x, const float* w, float* y, int n, float eps = 1e-6f);

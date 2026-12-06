@@ -45,8 +45,14 @@ void qwen2_forward_step(Qwen2ModelHandle* m, Qwen2SessionHandle* s,
 int qwen2_vocab_size(void);
 int qwen2_eos_token_id(void);
 
+int qwen2_max_seq_len(void);
+int qwen2_session_pos(Qwen2SessionHandle* s);
+
 /* 设置 OpenMP 线程数（全局生效，启动时调用一次） */
 void qwen2_set_threads(int n);
+
+
+
 
 #ifdef __cplusplus
 }

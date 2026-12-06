@@ -1,6 +1,7 @@
 #include "ops.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <utility>
 #include <vector>
@@ -8,11 +9,21 @@
 namespace ops
 {
 
+    // 每次 matvec 的线程数。用 num_threads 子句作用在并行区域上，
+    // 不依赖「调用线程的 ICV」——否则从 Go 的其它线程调用时 omp_set_num_threads 会失效。
+    static std::atomic<int> g_matvec_threads{4};
+
+    void set_threads(int n)
+    {
+        if (n > 0) g_matvec_threads.store(n, std::memory_order_relaxed);
+    }
+
     //实现基本的矩阵乘法
 
     void matvec(const float*w,const float*x,float *y,int out,int in)
     {
-        #pragma omp parallel for
+        const int nt = g_matvec_threads.load(std::memory_order_relaxed);
+        #pragma omp parallel for num_threads(nt)
         for(int i=0;i<out;++i)
         {
             float sum=0.0f;

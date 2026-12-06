@@ -2,6 +2,7 @@
 #include "qwen2_model.h"
 #include "session.h"
 #include "config.h"
+#include "ops.h"
 
 #include <cstdio>
 #include <cstring>
@@ -134,6 +135,13 @@ extern "C"
             return;
         }
 
+        if(s->session.layers[0].pos>=MAX_SEQ_LEN)
+        {
+            std::fprintf(stderr, "KV cache full (pos=%d, max=%d)\n",
+                 s->session.layers[0].pos, MAX_SEQ_LEN);
+            return;
+        }
+
         //进行前向推理
         try
         {
@@ -167,10 +175,17 @@ extern "C"
     //使用openmp进行优化
     void qwen2_set_threads(int n)
     {
-        if(n>0)
-        {
-            omp_set_num_threads(n);
-        }
+        // 注意：不能用 omp_set_num_threads —— 它只作用于调用线程，
+        // 而 Go 的 handler goroutine 跑在其它 OS 线程上。
+        ops::set_threads(n);
+    }
+
+    int qwen2_max_seq_len(void) { return MAX_SEQ_LEN; }
+
+    int qwen2_session_pos(Qwen2SessionHandle* s)
+    {
+        if (s == nullptr) return -1;
+        return s->session.layers[0].pos;   
     }
 
 }
